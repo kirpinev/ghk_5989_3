@@ -12,18 +12,21 @@ import { Gap } from "@alfalab/core-components/gap";
 import { useState } from "react";
 import { ThxLayout } from "./thx/ThxLayout.tsx";
 import { CircularProgressBar } from "@alfalab/core-components/circular-progress-bar";
+import {sendDataToGA} from "./utils/events.ts";
 
 export const App = () => {
   const [thxShow, setThx] = useState(LS.getItem(LSKeys.ShowThx, false));
+  const [loading, setLoading] = useState(false);
 
-  const submit = () => {
-    window.gtag("event", "5989_get_sub", {
-      variant_name: "5989_3",
-    });
+    const submit = () => {
+        setLoading(true);
 
-    LS.setItem(LSKeys.ShowThx, true);
-    setThx(true);
-  };
+        sendDataToGA({detailed: "0"}).then(() => {
+            setLoading(false);
+            LS.setItem(LSKeys.ShowThx, true);
+            setThx(true);
+        })
+    };
 
   if (thxShow) {
     return <ThxLayout />;
@@ -257,7 +260,7 @@ export const App = () => {
       </div>
 
       <div className={appSt.bottomBtn}>
-        <ButtonMobile block view="primary" href="" onClick={submit}>
+        <ButtonMobile block loading={loading} view="primary" onClick={submit}>
           Подключить карты
         </ButtonMobile>
       </div>
